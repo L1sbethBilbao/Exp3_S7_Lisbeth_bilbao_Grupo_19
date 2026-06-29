@@ -3,7 +3,8 @@
 
 param(
     [string]$BaseUrl = "http://localhost:8080",
-    [string]$CollectionPath = "$PSScriptRoot\evidencia_collection.json"
+    [string]$CollectionPath = "$PSScriptRoot\evidencia_collection.json",
+    [string]$EnvironmentPath = "$PSScriptRoot\MiniMarket_S6_Local.environment.json"
 )
 
 $ErrorActionPreference = "Stop"
@@ -317,6 +318,13 @@ if (-not (Test-Path $CollectionPath)) {
 
 $collection = Get-Content $CollectionPath -Raw | ConvertFrom-Json
 $script:vars["baseUrl"] = $BaseUrl
+if (Test-Path $EnvironmentPath) {
+    $postmanEnv = Get-Content $EnvironmentPath -Raw | ConvertFrom-Json
+    foreach ($v in @($postmanEnv.values)) {
+        if ($v.enabled) { $script:vars[$v.key] = $v.value }
+    }
+    Write-Host "Environment: $($postmanEnv.name)"
+}
 foreach ($v in @($collection.variable)) {
     if ($v.key) { $script:vars[$v.key] = $v.value }
 }

@@ -1,5 +1,6 @@
 package com.minimarket.service.impl;
 
+import com.minimarket.constants.BusinessErrorMessages;
 import com.minimarket.entity.Carrito;
 import com.minimarket.entity.Producto;
 import com.minimarket.entity.Usuario;
@@ -124,7 +125,9 @@ class CarritoServiceImplTest {
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
 
         assertThatThrownBy(() -> carritoService.agregarProducto(1L, 10L, 10))
-                .isInstanceOf(StockInsuficienteException.class);
+                .isInstanceOf(StockInsuficienteException.class)
+                .hasMessageContaining("Stock insuficiente")
+                .hasMessageContaining("Arroz");
 
         verify(carritoRepository, never()).save(any());
     }
@@ -135,7 +138,8 @@ class CarritoServiceImplTest {
         when(usuarioService.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> carritoService.agregarProducto(99L, 10L, 1))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Usuario no encontrado");
 
         verify(carritoRepository, never()).save(any());
     }
@@ -147,7 +151,8 @@ class CarritoServiceImplTest {
         when(productoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> carritoService.agregarProducto(1L, 99L, 1))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Producto no encontrado");
 
         verify(carritoRepository, never()).save(any());
     }
@@ -166,7 +171,9 @@ class CarritoServiceImplTest {
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
 
         assertThatThrownBy(() -> carritoService.validarStockDisponible(10L, 10))
-                .isInstanceOf(StockInsuficienteException.class);
+                .isInstanceOf(StockInsuficienteException.class)
+                .hasMessageContaining("Stock insuficiente")
+                .hasMessageContaining("Arroz");
     }
 
     @Test
@@ -175,5 +182,25 @@ class CarritoServiceImplTest {
         when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
 
         assertThat(carritoService.validarUsuarioCarrito(1L)).isEqualTo(usuario);
+    }
+
+    @Test
+    @DisplayName("GIVEN Multiples Productos WHEN Agregar Productos THEN Respeta Stock Individual")
+    void givenMultiplesProductos_whenAgregarProductos_thenRespetaStockIndividual() {
+        Producto arroz = TestFixtures.productoArrozConStock(5);
+        Producto leche = TestFixtures.productoConStock(11L, "Leche", 500.0, 3);
+
+        when(usuarioService.findById(1L)).thenReturn(Optional.of(usuario));
+        when(productoRepository.findById(10L)).thenReturn(Optional.of(arroz));
+        when(productoRepository.findById(11L)).thenReturn(Optional.of(leche));
+        when(carritoRepository.save(any(Carrito.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Carrito item1 = carritoService.agregarProducto(1L, 10L, 2);
+        Carrito item2 = carritoService.agregarProducto(1L, 11L, 1);
+
+        assertThat(item1.getCantidad()).isEqualTo(2);
+        assertThat(item2.getCantidad()).isEqualTo(1);
+        assertThat(item1.getProducto().getNombre()).isEqualTo("Arroz");
+        assertThat(item2.getProducto().getNombre()).isEqualTo("Leche");
     }
 }

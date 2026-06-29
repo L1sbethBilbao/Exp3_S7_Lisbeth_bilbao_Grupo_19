@@ -63,7 +63,7 @@ class UsuarioServiceImplTest {
     @DisplayName("GIVEN Default Context WHEN Usuario Con Todos Los Campos THEN Es Valido")
     void givenDefaultContext_whenUsuarioConTodosLosCampos_thenEsValido() {
         assertThat(usuarioService.tieneDatosCompletos(usuarioCompleto)).isTrue();
-        assertThat(usuarioService.puedeRegistrarVenta(usuarioCompleto)).isTrue();
+        assertThat(usuarioService.puedeRegistrarVenta(usuarioCompleto)).isFalse();
     }
 
     @Test
@@ -75,6 +75,9 @@ class UsuarioServiceImplTest {
     @Test
     @DisplayName("GIVEN Usuario Con Rol Valido WHEN Validar Puede Registrar Venta THEN No Lanza Excepcion")
     void givenUsuarioConRolValido_whenValidarPuedeRegistrarVenta_thenNoLanzaExcepcion() {
+        Rol empleado = new Rol();
+        empleado.setNombre(SecurityRoles.EMPLEADO);
+        usuarioCompleto.setRoles(new HashSet<>(Set.of(empleado)));
         usuarioService.validarPuedeRegistrarVenta(usuarioCompleto);
     }
 

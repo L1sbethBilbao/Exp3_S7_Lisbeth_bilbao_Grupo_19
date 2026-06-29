@@ -36,13 +36,13 @@ public class ProductoController {
     }
 
     @PostMapping
-    @PreAuthorize(SecurityExpressions.EMPLEADO_O_GERENTE)
+    @PreAuthorize(SecurityExpressions.SOLO_GERENTE)
     public ProductoResponseDTO guardarProducto(@Valid @RequestBody ProductoRequestDTO productoDto) {
         return productoMapper.toResponse(productoService.save(productoMapper.toEntity(productoDto)));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(SecurityExpressions.EMPLEADO_O_GERENTE)
+    @PreAuthorize(SecurityExpressions.SOLO_GERENTE)
     public ResponseEntity<ProductoResponseDTO> actualizarProducto(
             @PathVariable Long id, @Valid @RequestBody ProductoRequestDTO productoDto) {
         var productoExistente = productoService.findById(id);

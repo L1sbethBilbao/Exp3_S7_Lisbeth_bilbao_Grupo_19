@@ -37,7 +37,7 @@ public class VentaController {
     }
 
     @PostMapping("/registrar")
-    @PreAuthorize(SecurityExpressions.AUTENTICADO)
+    @PreAuthorize(SecurityExpressions.EMPLEADO_O_GERENTE)
     public VentaResponseDTO registrarVenta(@Valid @RequestBody VentaRegistroDTO dto) {
         return ventaMapper.toResponse(ventaService.registrarVenta(dto));
     }

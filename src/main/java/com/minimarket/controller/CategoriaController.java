@@ -36,13 +36,13 @@ public class CategoriaController {
     }
 
     @PostMapping
-    @PreAuthorize(SecurityExpressions.EMPLEADO_O_GERENTE)
+    @PreAuthorize(SecurityExpressions.SOLO_GERENTE)
     public CategoriaResponseDTO guardarCategoria(@Valid @RequestBody CategoriaRequestDTO categoriaDto) {
         return categoriaMapper.toResponse(categoriaService.save(categoriaMapper.toEntity(categoriaDto)));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize(SecurityExpressions.EMPLEADO_O_GERENTE)
+    @PreAuthorize(SecurityExpressions.SOLO_GERENTE)
     public ResponseEntity<CategoriaResponseDTO> actualizarCategoria(
             @PathVariable Long id, @Valid @RequestBody CategoriaRequestDTO categoriaDto) {
         var categoriaExistente = categoriaService.findById(id);

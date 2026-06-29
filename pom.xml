@@ -195,9 +195,7 @@
 				<version>${jacoco.version}</version>
 				<configuration>
 					<excludes>
-						<exclude>com/minimarket/dto/**</exclude>
 						<exclude>com/minimarket/security/model/**</exclude>
-						<exclude>com/minimarket/entity/**</exclude>
 						<exclude>com/minimarket/security/constants/**</exclude>
 					</excludes>
 				</configuration>

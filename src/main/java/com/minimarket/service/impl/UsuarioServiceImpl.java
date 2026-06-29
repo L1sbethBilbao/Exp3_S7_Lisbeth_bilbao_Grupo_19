@@ -129,8 +129,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         }
         return usuario.getRoles().stream()
                 .map(Rol::getNombre)
-                .anyMatch(n -> SecurityRoles.CLIENTE.equals(n)
-                        || SecurityRoles.EMPLEADO.equals(n)
+                .anyMatch(n -> SecurityRoles.EMPLEADO.equals(n)
                         || SecurityRoles.GERENTE.equals(n));
     }
 

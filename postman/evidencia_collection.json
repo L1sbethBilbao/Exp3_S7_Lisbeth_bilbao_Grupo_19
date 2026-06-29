@@ -1,8 +1,8 @@
 ﻿{
     "info":  {
                  "_postman_id":  "minimarket-evidencia-2026",
-                 "name":  "MiniMarket Plus - Evidencia Entrega Semana 4 + 5",
-                 "description":  "Coleccion evidencia Semana 3 + 4 + 5 — seguridad, pruebas unitarias, Carrito e Inventario.\n\nUsuarios demo:\n- cliente1 / cliente123\n- empleado1 / empleado123\n- gerente1 / gerente123\n\nRequisito: aplicacion en http://localhost:8080\n\nBLOQUE A: Core RBAC/JWT\nBLOQUE B-Auth: Refresh tokens\nBLOQUE B: GAP 005-012\nBLOQUE D: XSS / SQLi / CSRF\nBLOQUE V: Validaciones DTO → 400\nBLOQUE E: Ventas Semana 4 (stock, total, reglas)\nBLOQUE F: Carrito e Inventario Semana 5\nBLOQUE C: Anti brute force (EJECUTAR AL FINAL)",
+                 "name":  "MiniMarket Plus - Evidencia Semana 6 (Auth + Pruebas)",
+                 "description":  "Coleccion evidencia Semana 3-6 — autenticacion JWT, RBAC Semana 6, Carrito e Inventario.\n\nImportar environment: postman/MiniMarket_S6_Local.environment.json\n\nUsuarios demo (variables de entorno):\n- {{usernameCliente}} / {{passwordCliente}}\n- {{usernameEmpleado}} / {{passwordEmpleado}}\n- {{usernameGerente}} / {{passwordGerente}}\n\nRequisito: aplicacion en {{baseUrl}}\n\nRoles Semana 6:\n- GERENTE: crear/editar/eliminar productos y categorias\n- EMPLEADO/GERENTE: inventario y registrar ventas\n- CLIENTE: carrito; NO inventario, productos ni /ventas/registrar\n\nBLOQUE A: Core RBAC/JWT (actualizado S6)\nBLOQUE B-Auth: Refresh tokens\nBLOQUE B: GAP 005-012\nBLOQUE D: XSS / SQLi / CSRF\nBLOQUE V: Validaciones DTO\nBLOQUE E: Ventas\nBLOQUE F: Carrito e Inventario\nBLOQUE G: Autenticacion Semana 6\nBLOQUE C: Anti brute force (EJECUTAR AL FINAL)",
                  "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
              },
     "variable":  [
@@ -73,12 +73,36 @@
                      {
                          "key":  "productoStock",
                          "value":  "120"
+                     },
+                     {
+                         "key":  "usernameCliente",
+                         "value":  "cliente1"
+                     },
+                     {
+                         "key":  "passwordCliente",
+                         "value":  "cliente123"
+                     },
+                     {
+                         "key":  "usernameEmpleado",
+                         "value":  "empleado1"
+                     },
+                     {
+                         "key":  "passwordEmpleado",
+                         "value":  "empleado123"
+                     },
+                     {
+                         "key":  "usernameGerente",
+                         "value":  "gerente1"
+                     },
+                     {
+                         "key":  "passwordGerente",
+                         "value":  "gerente123"
                      }
                  ],
     "item":  [
                  {
-                     "name":  "BLOQUE A - Core RBAC/JWT (21/21)",
-                     "description":  "Pruebas core alineadas con test-secuencial.ps1.\nCaptura obligatoria: runner completo verde.\nNOTA Semana 3: GET /api/productos sin token es PUBLICO (200).",
+                     "name":  "BLOQUE A - Core RBAC/JWT (23/23)",
+                     "description":  "Pruebas core RBAC actualizadas Semana 6.\nS6: empleado NO crea productos/categorias (403); gerente SI (200).",
                      "item":  [
                                   {
                                       "name":  "A01 - Public - Hola (200)",
@@ -163,7 +187,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"cliente1\",\n  \"password\": \"cliente123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameCliente}}\",\n  \"password\": \"{{passwordCliente}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -274,7 +298,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"empleado1\",\n  \"password\": \"empleado123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameEmpleado}}\",\n  \"password\": \"{{passwordEmpleado}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -292,7 +316,7 @@
                                                 ]
                                   },
                                   {
-                                      "name":  "A09 - EMPLEADO - Crear categoria (200)",
+                                      "name":  "A09 - EMPLEADO - Crear categoria (403) [S6]",
                                       "event":  [
                                                     {
                                                         "listen":  "prerequest",
@@ -307,8 +331,7 @@
                                                         "listen":  "test",
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
-                                                                                    "pm.collectionVariables.set(\u0027categoriaId\u0027, pm.response.json().id);"
+                                                                                    "pm.test(\u0027Status 403 solo gerente modifica categorias\u0027, function () { pm.response.to.have.status(403); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }
@@ -334,7 +357,7 @@
                                                   }
                                   },
                                   {
-                                      "name":  "A10 - EMPLEADO - Crear producto (200)",
+                                      "name":  "A10 - EMPLEADO - Crear producto (403) [S6]",
                                       "request":  {
                                                       "method":  "POST",
                                                       "header":  [
@@ -358,8 +381,7 @@
                                                         "listen":  "test",
                                                         "script":  {
                                                                        "exec":  [
-                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
-                                                                                    "pm.collectionVariables.set(\u0027productoId\u0027, pm.response.json().id);"
+                                                                                    "pm.test(\u0027Status 403 solo gerente modifica productos\u0027, function () { pm.response.to.have.status(403); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }
@@ -458,7 +480,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"gerente1\",\n  \"password\": \"gerente123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameGerente}}\",\n  \"password\": \"{{passwordGerente}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -469,6 +491,81 @@
                                                                        "exec":  [
                                                                                     "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
                                                                                     "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenGerente\u0027, j.accessToken || j.token);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "A14b - GERENTE - Crear categoria (200) [S6]",
+                                      "event":  [
+                                                    {
+                                                        "listen":  "prerequest",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.collectionVariables.set(\u0027catSuffix\u0027, Date.now());"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    },
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.collectionVariables.set(\u0027categoriaId\u0027, pm.response.json().id);"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ],
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"CatGerente{{catSuffix}}\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/categorias"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "A14c - GERENTE - Crear producto (200) [S6]",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Producto Gerente S6\",\n  \"precio\": 500,\n  \"stock\": 50,\n  \"descripcion\": \"Creado por administrador\",\n  \"categoria\": { \"id\": {{categoriaId}} }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.collectionVariables.set(\u0027productoId\u0027, pm.response.json().id);"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }
@@ -495,8 +592,10 @@
                                                                                     "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
                                                                                     "pm.test(\u0027Sin password en JSON\u0027, function () { pm.expect(pm.response.text()).to.not.include(\u0027\"password\"\u0027); });",
                                                                                     "var users = pm.response.json();",
-                                                                                    "var cliente = users.find(function(u) { return u.username === \u0027cliente1\u0027; });",
-                                                                                    "if (cliente) { pm.collectionVariables.set(\u0027clienteId\u0027, cliente.id); }"
+                                                                                    "var cliente = users.find(function(u) { return u.username === pm.collectionVariables.get(\u0027usernameCliente\u0027); });",
+                                                                                    "var empleado = users.find(function(u) { return u.username === pm.collectionVariables.get(\u0027usernameEmpleado\u0027); });",
+                                                                                    "if (cliente) { pm.collectionVariables.set(\u0027clienteId\u0027, cliente.id); }",
+                                                                                    "if (empleado) { pm.collectionVariables.set(\u0027empleadoId\u0027, empleado.id); }"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }
@@ -630,13 +729,13 @@
                                                 ]
                                   },
                                   {
-                                      "name":  "A20a - EMPLEADO - Crear producto para eliminar (200)",
+                                      "name":  "A20a - GERENTE - Crear producto para eliminar (200) [S6]",
                                       "request":  {
                                                       "method":  "POST",
                                                       "header":  [
                                                                      {
                                                                          "key":  "Authorization",
-                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                         "value":  "Bearer {{tokenGerente}}"
                                                                      },
                                                                      {
                                                                          "key":  "Content-Type",
@@ -698,7 +797,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"cliente1\",\n  \"password\": \"wrongpassword\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameCliente}}\",\n  \"password\": \"wrongpassword\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -960,7 +1059,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"gerente1\",\n  \"password\": \"gerente123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameGerente}}\",\n  \"password\": \"{{passwordGerente}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -985,7 +1084,7 @@
                  },
                  {
                      "name":  "BLOQUE D - Seguridad Semana 3 (XSS / SQL / CSRF)",
-                     "description":  "Pruebas pauta criterio 5 — documentar resultados en informe.\nRequiere tokenEmpleado del BLOQUE A (ejecutar A08 antes).",
+                     "description":  "Pruebas seguridad — documentar en informe.\nRequiere tokenGerente (S6: solo gerente crea productos).",
                      "item":  [
                                   {
                                       "name":  "D01 - SQL Injection en login (401)",
@@ -1017,13 +1116,13 @@
                                                 ]
                                   },
                                   {
-                                      "name":  "D02 - XSS crear producto con script (200 sanitizado)",
+                                      "name":  "D02 - XSS crear producto con script (200 sanitizado) [S6 gerente]",
                                       "request":  {
                                                       "method":  "POST",
                                                       "header":  [
                                                                      {
                                                                          "key":  "Authorization",
-                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                         "value":  "Bearer {{tokenGerente}}"
                                                                      },
                                                                      {
                                                                          "key":  "Content-Type",
@@ -1283,7 +1382,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"empleado1\",\n  \"password\": \"empleado123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameEmpleado}}\",\n  \"password\": \"{{passwordEmpleado}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -1294,10 +1393,10 @@
                                                                        "exec":  [
                                                                                     "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
                                                                                     "var j=pm.response.json(); pm.collectionVariables.set(\u0027tokenEmpleado\u0027, j.accessToken || j.token);",
-                                                                                    "pm.sendRequest({ url: pm.collectionVariables.get(\u0027baseUrl\u0027) + \u0027/api/auth/login\u0027, method: \u0027POST\u0027, header: {\u0027Content-Type\u0027:\u0027application/json\u0027}, body: { mode: \u0027raw\u0027, raw: JSON.stringify({username:\u0027gerente1\u0027,password:\u0027gerente123\u0027}) } }, function (err, res) {",
+                                                                                    "pm.sendRequest({ url: pm.collectionVariables.get(\u0027baseUrl\u0027) + \u0027/api/auth/login\u0027, method: \u0027POST\u0027, header: {\u0027Content-Type\u0027:\u0027application/json\u0027}, body: { mode: \u0027raw\u0027, raw: JSON.stringify({username:pm.collectionVariables.get(\u0027usernameGerente\u0027),password:pm.collectionVariables.get(\u0027passwordGerente\u0027)}) } }, function (err, res) {",
                                                                                     "  var tg = res.json().accessToken || res.json().token;",
                                                                                     "  pm.sendRequest({ url: pm.collectionVariables.get(\u0027baseUrl\u0027) + \u0027/api/usuarios\u0027, method: \u0027GET\u0027, header: { Authorization: \u0027Bearer \u0027 + tg } }, function (e2, ures) {",
-                                                                                    "    var empleado = ures.json().find(function(u){ return u.username === \u0027empleado1\u0027; });",
+                                                                                    "    var empleado = ures.json().find(function(u){ return u.username === pm.collectionVariables.get(\u0027usernameEmpleado\u0027); });",
                                                                                     "    pm.collectionVariables.set(\u0027empleadoId\u0027, empleado.id);",
                                                                                     "  });",
                                                                                     "});",
@@ -1431,7 +1530,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"gerente1\",\n  \"password\": \"gerente123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameGerente}}\",\n  \"password\": \"{{passwordGerente}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -1467,8 +1566,8 @@
                                                                        "exec":  [
                                                                                     "pm.test(\u0027Status 200\u0027, function () { pm.response.to.have.status(200); });",
                                                                                     "var users = pm.response.json();",
-                                                                                    "var cliente = users.find(function(u){ return u.username === \u0027cliente1\u0027; });",
-                                                                                    "var empleado = users.find(function(u){ return u.username === \u0027empleado1\u0027; });",
+                                                                                    "var cliente = users.find(function(u){ return u.username === pm.collectionVariables.get(\u0027usernameCliente\u0027); });",
+                                                                                    "var empleado = users.find(function(u){ return u.username === pm.collectionVariables.get(\u0027usernameEmpleado\u0027); });",
                                                                                     "pm.collectionVariables.set(\u0027clienteId\u0027, cliente.id);",
                                                                                     "pm.collectionVariables.set(\u0027empleadoId\u0027, empleado.id);"
                                                                                 ],
@@ -1489,7 +1588,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"cliente1\",\n  \"password\": \"cliente123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameCliente}}\",\n  \"password\": \"{{passwordCliente}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -1518,7 +1617,7 @@
                                                                  ],
                                                       "body":  {
                                                                    "mode":  "raw",
-                                                                   "raw":  "{\n  \"username\": \"empleado1\",\n  \"password\": \"empleado123\"\n}"
+                                                                   "raw":  "{\n  \"username\": \"{{usernameEmpleado}}\",\n  \"password\": \"{{passwordEmpleado}}\"\n}"
                                                                },
                                                       "url":  "{{baseUrl}}/api/auth/login"
                                                   },
@@ -1791,6 +1890,202 @@
                                                                        "exec":  [
                                                                                     "pm.test(\u0027Status 409 stock insuficiente\u0027, function () { pm.response.to.have.status(409); });",
                                                                                     "pm.test(\u0027Mensaje error stock\u0027, function () { pm.expect(pm.response.json().error).to.include(\u0027Stock\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "BLOQUE G - Autenticacion Semana 6 (actividad sumativa)",
+                     "description":  "Evidencia Paso 2 actividad S6: roles y permisos.\nEjecutar DESPUES del BLOQUE A (requiere tokens e IDs).\n\nProducto: solo GERENTE modifica.\nInventario: EMPLEADO/GERENTE.\nVenta /registrar: EMPLEADO/GERENTE (no CLIENTE).\nUsuario: login valido e invalido.",
+                     "item":  [
+                                  {
+                                      "name":  "G01 - Login invalido (401)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"username\": \"{{usernameCliente}}\",\n  \"password\": \"credencial_incorrecta\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/auth/login"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 401 credenciales invalidas\u0027, function () { pm.response.to.have.status(401); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "G02 - CLIENTE - Registrar venta (403)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenCliente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuarioId\": {{clienteId}},\n  \"items\": [\n    { \"productoId\": {{productoId}}, \"cantidad\": 1 }\n  ]\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas/registrar"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403 cliente no puede registrar ventas\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "G03 - EMPLEADO - Registrar venta (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"usuarioId\": {{empleadoId}},\n  \"items\": [\n    { \"productoId\": {{productoId}}, \"cantidad\": 1 }\n  ]\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/ventas/registrar"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200 cajero registra venta\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Venta con id\u0027, function () { pm.expect(pm.response.json().id).to.be.a(\u0027number\u0027); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "G04 - EMPLEADO - Actualizar producto (403)",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Intento Empleado\",\n  \"precio\": 100,\n  \"stock\": 10,\n  \"categoria\": { \"id\": {{categoriaId}} }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos/{{productoId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 403 empleado no modifica productos\u0027, function () { pm.response.to.have.status(403); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "G05 - GERENTE - Actualizar producto (200)",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenGerente}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"nombre\": \"Producto Actualizado S6\",\n  \"precio\": 550,\n  \"stock\": 45,\n  \"descripcion\": \"Modificado por gerente\",\n  \"categoria\": { \"id\": {{categoriaId}} }\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/productos/{{productoId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200 gerente modifica producto\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "G06 - EMPLEADO - Movimiento inventario Entrada (200)",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Authorization",
+                                                                         "value":  "Bearer {{tokenEmpleado}}"
+                                                                     },
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\n  \"producto\": { \"id\": {{productoId}} },\n  \"cantidad\": 5,\n  \"tipoMovimiento\": \"Entrada\",\n  \"fechaMovimiento\": \"2026-06-15T10:00:00.000Z\"\n}"
+                                                               },
+                                                      "url":  "{{baseUrl}}/api/inventario"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Status 200 movimiento inventario\u0027, function () { pm.response.to.have.status(200); });",
+                                                                                    "pm.test(\u0027Tipo Entrada\u0027, function () { pm.expect(pm.response.json().tipoMovimiento).to.eql(\u0027Entrada\u0027); });"
                                                                                 ],
                                                                        "type":  "text/javascript"
                                                                    }

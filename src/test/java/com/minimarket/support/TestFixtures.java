@@ -8,12 +8,15 @@ import com.minimarket.entity.Rol;
 import com.minimarket.entity.Usuario;
 import com.minimarket.security.constants.SecurityRoles;
 
+import java.time.Instant;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 public final class TestFixtures {
+
+    private static final Instant FECHA_FIJA = Instant.parse("2024-06-15T10:00:00Z");
 
     public static Rol rol(String nombre) {
         Rol rol = new Rol();
@@ -27,6 +30,12 @@ public final class TestFixtures {
         return cliente;
     }
 
+    public static Rol rolEmpleado() {
+        Rol empleado = rol(SecurityRoles.EMPLEADO);
+        empleado.setId(2L);
+        return empleado;
+    }
+
     public static Usuario usuarioClienteCompleto() {
         Usuario usuario = new Usuario();
         usuario.setId(1L);
@@ -36,6 +45,18 @@ public final class TestFixtures {
         usuario.setEmail("cliente1@minimarket.cl");
         usuario.setDireccion("Av. Principal 100");
         usuario.setRoles(new HashSet<>(Set.of(rolCliente())));
+        return usuario;
+    }
+
+    public static Usuario usuarioEmpleadoCompleto() {
+        Usuario usuario = new Usuario();
+        usuario.setId(2L);
+        usuario.setUsername("empleado1");
+        usuario.setNombre("Carlos");
+        usuario.setApellido("Cajero");
+        usuario.setEmail("empleado1@minimarket.cl");
+        usuario.setDireccion("Av. Principal 200");
+        usuario.setRoles(new HashSet<>(Set.of(rolEmpleado())));
         return usuario;
     }
 
@@ -62,12 +83,26 @@ public final class TestFixtures {
         return dto;
     }
 
+    public static VentaRegistroDTO ventaRegistroMultiItem(long usuarioId, List<VentaItemDTO> items) {
+        VentaRegistroDTO dto = new VentaRegistroDTO();
+        dto.setUsuarioId(usuarioId);
+        dto.setItems(items);
+        return dto;
+    }
+
+    public static VentaItemDTO ventaItem(long productoId, int cantidad) {
+        VentaItemDTO item = new VentaItemDTO();
+        item.setProductoId(productoId);
+        item.setCantidad(cantidad);
+        return item;
+    }
+
     public static Inventario inventarioEntrada(Producto producto, int cantidad) {
         Inventario inventario = new Inventario();
         inventario.setProducto(producto);
         inventario.setCantidad(cantidad);
         inventario.setTipoMovimiento("Entrada");
-        inventario.setFechaMovimiento(new Date());
+        inventario.setFechaMovimiento(Date.from(FECHA_FIJA));
         return inventario;
     }
 
@@ -76,7 +111,7 @@ public final class TestFixtures {
         inventario.setProducto(producto);
         inventario.setCantidad(cantidad);
         inventario.setTipoMovimiento("Salida");
-        inventario.setFechaMovimiento(new Date());
+        inventario.setFechaMovimiento(Date.from(FECHA_FIJA));
         return inventario;
     }
 

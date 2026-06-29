@@ -1,5 +1,6 @@
 package com.minimarket.service.impl;
 
+import com.minimarket.constants.BusinessErrorMessages;
 import com.minimarket.entity.Inventario;
 import com.minimarket.entity.Producto;
 import com.minimarket.exception.StockInsuficienteException;
@@ -97,7 +98,8 @@ class InventarioServiceImplTest {
         inventario.setTipoMovimiento(null);
 
         assertThatThrownBy(() -> inventarioService.validarCamposMovimiento(inventario))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(BusinessErrorMessages.TIPO_MOVIMIENTO_OBLIGATORIO);
     }
 
     @Test
@@ -107,7 +109,8 @@ class InventarioServiceImplTest {
         inventario.setTipoMovimiento("   ");
 
         assertThatThrownBy(() -> inventarioService.validarCamposMovimiento(inventario))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(BusinessErrorMessages.TIPO_MOVIMIENTO_OBLIGATORIO);
     }
 
     @Test
@@ -117,7 +120,8 @@ class InventarioServiceImplTest {
         inventario.setCantidad(null);
 
         assertThatThrownBy(() -> inventarioService.validarCamposMovimiento(inventario))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(BusinessErrorMessages.CANTIDAD_OBLIGATORIA);
     }
 
     @Test
@@ -126,7 +130,8 @@ class InventarioServiceImplTest {
         Inventario inventario = TestFixtures.inventarioEntrada(producto, 0);
 
         assertThatThrownBy(() -> inventarioService.validarCamposMovimiento(inventario))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage(BusinessErrorMessages.CANTIDAD_OBLIGATORIA);
     }
 
     @Test
@@ -135,7 +140,8 @@ class InventarioServiceImplTest {
         when(productoRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> inventarioService.validarProductoAsociado(99L))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Producto no encontrado");
     }
 
     @Test
@@ -180,7 +186,9 @@ class InventarioServiceImplTest {
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
 
         assertThatThrownBy(() -> inventarioService.registrarMovimiento(inventario))
-                .isInstanceOf(StockInsuficienteException.class);
+                .isInstanceOf(StockInsuficienteException.class)
+                .hasMessageContaining("Stock insuficiente")
+                .hasMessageContaining("Arroz");
 
         verify(inventarioRepository, never()).save(any());
     }
@@ -194,7 +202,8 @@ class InventarioServiceImplTest {
         when(productoRepository.findById(10L)).thenReturn(Optional.of(producto));
 
         assertThatThrownBy(() -> inventarioService.registrarMovimiento(inventario))
-                .isInstanceOf(IllegalArgumentException.class);
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Tipo de movimiento no válido");
 
         verify(inventarioRepository, never()).save(any());
     }

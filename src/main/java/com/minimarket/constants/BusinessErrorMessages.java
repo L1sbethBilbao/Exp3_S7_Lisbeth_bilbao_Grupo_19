@@ -8,7 +8,7 @@ public final class BusinessErrorMessages {
     public static final String USUARIO_DATOS_INCOMPLETOS =
             "El usuario debe tener nombre, apellido, email y dirección completos";
     public static final String USUARIO_SIN_ROL_VALIDO =
-            "El usuario no tiene un rol válido para registrar ventas";
+            "El usuario no tiene un rol válido para registrar ventas (se requiere cajero o administrador)";
     public static final String STOCK_INSUFICIENTE =
             "Stock insuficiente para producto %s: disponible=%s, solicitado=%s";
     public static final String TIPO_MOVIMIENTO_OBLIGATORIO =
